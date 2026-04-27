@@ -1,4 +1,4 @@
-﻿# Antigravity 同步自動化工具 (Antigravity Sync Setup Tool)
+# Antigravity 同步自動化工具 (Antigravity Sync Setup Tool)
 # 版本: 1.0
 # 描述: 自動化建立 Antigravity 規則與工作流的雲端同步環境。
 
@@ -13,11 +13,27 @@ if (-not $currentPrincipal.IsInRole([Security.Principal.WindowsBuiltInRole]::Adm
     exit
 }
 
+# 2. 設置執行策略 (解決 PowerShell 權限問題)
+Write-Host "`n【安全性通知】" -ForegroundColor Yellow
+Write-Host "為了確保同步腳本能正確執行，需要將 PowerShell 執行策略設定為「RemoteSigned」。"
+Write-Host "● 用意：允許執行您在本地建立的腳本（如本工具），並要求遠端下載的腳本必須經過簽署。"
+Write-Host "● 風險：放寬限制可能增加執行到不明腳本的風險。建議僅在信任本專案內容時繼續。" -ForegroundColor Gray
+$choice = Read-Host "您是否同意將系統執行策略調整為 RemoteSigned？(輸入 Y 同意 / 其他鍵跳過)"
+
+if ($choice -eq "Y" -or $choice -eq "y") {
+    Write-Host "正在設定執行策略為 RemoteSigned..." -ForegroundColor Gray
+    Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope LocalMachine -Force
+    Write-Host "執行策略已成功更新。" -ForegroundColor Green
+}
+else {
+    Write-Host "已跳過執行策略設定。若後續步驟報錯，請考慮手動執行該指令。" -ForegroundColor Yellow
+}
+
 Write-Host "===============================================" -ForegroundColor Cyan
 Write-Host "   Antigravity 雲端同步自動化建置工具" -ForegroundColor Cyan
 Write-Host "===============================================" -ForegroundColor Cyan
 
-# 2. 定義路徑
+# 3. 定義路徑
 $localGeminiDir = "$env:USERPROFILE\.gemini"
 $localAntigravityDir = "$localGeminiDir\antigravity"
 
@@ -28,7 +44,7 @@ $targets = @(
     @{ Name = "skills"; Path = "$localAntigravityDir\skills"; Type = "Dir" }
 )
 
-# 3. 獲取雲端硬碟路徑
+# 4. 獲取雲端硬碟路徑
 $drivePath = Read-Host "請輸入您的 Google Drive 同步資料夾路徑 (例如 G:\我的雲端硬碟\Antigravity_Sync)"
 if (-not $drivePath.EndsWith("\")) { $drivePath += "\" }
 
@@ -37,7 +53,7 @@ if (-not (Test-Path $drivePath)) {
     New-Item -ItemType Directory -Path $drivePath -Force | Out-Null
 }
 
-# 4. 選擇模式
+# 5. 選擇模式
 Write-Host "`n請選擇模式："
 Write-Host "1. 電腦 A (首次設定)：搬移現有設定至雲端並建立連結"
 Write-Host "2. 電腦 B (同步現有)：刪除本地預設檔案並連接至雲端"
@@ -53,27 +69,32 @@ if ($mode -eq "1") {
             Write-Host "正在搬移 $($item.Name) 到雲端..."
             if (Test-Path $dest) {
                 Write-Host "警告: 雲端已存在 $($item.Name)，將跳過搬移。" -ForegroundColor Yellow
-            } else {
+            }
+            else {
                 Move-Item -Path $src -Destination $dest -Force
             }
             
             # 建立連結
             if ($item.Type -eq "Dir") {
                 cmd /c "mklink /J ""$src"" ""$dest"""
-            } else {
+            }
+            else {
                 cmd /c "mklink ""$src"" ""$dest"""
             }
-        } else {
+        }
+        else {
             if ($item.Name -eq "skills") {
                 # 如果 skills 不存在就直接在雲端建一個
                 if (-not (Test-Path $dest)) { New-Item -ItemType Directory -Path $dest | Out-Null }
                 cmd /c "mklink /J ""$src"" ""$dest"""
-            } else {
+            }
+            else {
                 Write-Host "找不到 $($item.Name)，跳過。" -ForegroundColor Gray
             }
         }
     }
-} elseif ($mode -eq "2") {
+}
+elseif ($mode -eq "2") {
     Write-Host "`n--- 開始執行電腦 B 設定 ---" -ForegroundColor Green
     foreach ($item in $targets) {
         $src = $item.Path
@@ -94,11 +115,13 @@ if ($mode -eq "1") {
         Write-Host "正在建立 $($item.Name) 的連結..."
         if ($item.Type -eq "Dir") {
             cmd /c "mklink /J ""$src"" ""$dest"""
-        } else {
+        }
+        else {
             cmd /c "mklink ""$src"" ""$dest"""
         }
     }
-} else {
+}
+else {
     Write-Host "無效的選擇，結束程式。" -ForegroundColor Red
     exit
 }
