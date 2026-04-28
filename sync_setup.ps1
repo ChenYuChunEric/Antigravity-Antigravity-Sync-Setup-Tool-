@@ -1,4 +1,4 @@
-# Antigravity 同步自動化工具 (Antigravity Sync Setup Tool)
+﻿# Antigravity 同步自動化工具 (Antigravity Sync Setup Tool)
 # 版本: 1.0
 # 描述: 自動化建立 Antigravity 規則與工作流的雲端同步環境。
 
