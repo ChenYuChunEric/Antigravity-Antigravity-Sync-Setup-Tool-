@@ -1,6 +1,10 @@
-﻿# Antigravity 同步自動化工具 (Antigravity Sync Setup Tool)
-# 版本: 1.0
+# Antigravity 同步自動化工具 (Antigravity Sync Setup Tool)
+# 版本: 1.1
 # 描述: 自動化建立 Antigravity 規則與工作流的雲端同步環境。
+# 
+# 注意：若執行此 .ps1 檔案時出現「無法載入檔案...因為系統上已停用指令碼執行」錯誤，
+# 請先以「系統管理員身份」開啟 PowerShell 並執行以下指令：
+# Set-ExecutionPolicy -ExecutionPolicy RemoteSigned
 
 $ErrorActionPreference = "Stop"
 
