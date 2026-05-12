@@ -14,8 +14,8 @@ description: 自動化同步 Antigravity 設定至 Google Drive (支援電腦 A/
 根據使用者的選擇與路徑，執行對應的系統指令：
 
 #### 共通路徑變數：
-- 本地 Gemini 路徑：`$env:USERPROFILE\.gemini`
-- 本地 Antigravity 路徑：`$env:USERPROFILE\.gemini\antigravity`
+- 本地 Gemini 路徑：`%USERPROFILE%\.gemini`
+- 本地 Antigravity 路徑：`%USERPROFILE%\.gemini\antigravity`
 - 檔案清單：`GEMINI.md`, `mcp_config.json`
 - 資料夾清單：`global_workflows`, `skills`
 
