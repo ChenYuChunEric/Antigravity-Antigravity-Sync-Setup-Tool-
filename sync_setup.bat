@@ -12,7 +12,8 @@ echo    Antigravity Sync Setup Tool (English Logic)
 echo ===============================================
 
 set "localGeminiDir=%USERPROFILE%\.gemini"
-set "localAntigravityDir=%USERPROFILE%\.gemini\antigravity"
+set "localConfigDir=%USERPROFILE%\.gemini\config"
+set "localAntigravityDir=%USERPROFILE%\.gemini\antigravity-ide"
 
 :: 2. Input
 echo Enter your Google Drive Path 
@@ -38,9 +39,9 @@ if exist "%localGeminiDir%\GEMINI.md" (
     mklink "%localGeminiDir%\GEMINI.md" "%drivePath%\GEMINI.md"
 )
 :: global_workflows
-if exist "%localAntigravityDir%\global_workflows" (
-    if not exist "%drivePath%\global_workflows" move "%localAntigravityDir%\global_workflows" "%drivePath%\global_workflows"
-    mklink /J "%localAntigravityDir%\global_workflows" "%drivePath%\global_workflows"
+if exist "%localConfigDir%\global_workflows" (
+    if not exist "%drivePath%\global_workflows" move "%localConfigDir%\global_workflows" "%drivePath%\global_workflows"
+    mklink /J "%localConfigDir%\global_workflows" "%drivePath%\global_workflows"
 )
 :: mcp_config.json
 if exist "%localAntigravityDir%\mcp_config.json" (
@@ -57,12 +58,13 @@ goto End
 :ModeB
 echo [B] Setting up Computer B...
 :: Clean and Link
-rd /s /q "%localAntigravityDir%\global_workflows"
+rd /s /q "%localConfigDir%\global_workflows"
 rd /s /q "%localAntigravityDir%\skills"
 del /f /q "%localAntigravityDir%\mcp_config.json"
 del /f /q "%localGeminiDir%\GEMINI.md"
 
-mklink /J "%localAntigravityDir%\global_workflows" "%drivePath%\global_workflows"
+if not exist "%localConfigDir%" mkdir "%localConfigDir%"
+mklink /J "%localConfigDir%\global_workflows" "%drivePath%\global_workflows"
 mklink /J "%localAntigravityDir%\skills" "%drivePath%\skills"
 mklink "%localAntigravityDir%\mcp_config.json" "%drivePath%\mcp_config.json"
 mklink "%localGeminiDir%\GEMINI.md" "%drivePath%\GEMINI.md"
