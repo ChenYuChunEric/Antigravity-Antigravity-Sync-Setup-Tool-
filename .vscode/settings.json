@@ -1,0 +1,9 @@
+{
+  "[bat]": {
+    "files.eol": "\r\n"
+  },
+  "[cmd]": {
+    "files.eol": "\r\n"
+  }
+}
+
